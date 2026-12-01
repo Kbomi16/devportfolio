@@ -24,6 +24,19 @@ export default function Skills() {
       const mm = matchMediaPreset(({ motion }) => {
         if (!motion) return
         revealOnce(gsap.utils.toArray<HTMLElement>('[data-rv]'))
+
+        gsap.utils.toArray<HTMLElement>('[data-chips]').forEach((chips) => {
+          gsap.from(chips.querySelectorAll('[data-chip]'), {
+            y: 22,
+            scale: 0.6,
+            rotation: (index: number) => [-10, 6, -4, 12, -7, 4][index % 6],
+            autoAlpha: 0,
+            duration: 0.7,
+            stagger: 0.035,
+            ease: 'back.out(2.2)',
+            scrollTrigger: { trigger: chips, start: 'top 90%', once: true },
+          })
+        })
       })
       return () => mm.revert()
     },
@@ -122,19 +135,22 @@ export default function Skills() {
 
 function SkillColumn({ title, groups }: { title: string; groups: SkillGroup[] }) {
   return (
-    <div data-rv>
-      <h3 className="font-kr text-[clamp(20px,2.2vw,30px)] leading-[1.2] font-extrabold tracking-[-0.02em]">
+    <div>
+      <h3 data-rv className="font-kr text-[clamp(20px,2.2vw,30px)] leading-[1.2] font-extrabold tracking-[-0.02em]">
         {title}
       </h3>
       <div className="mt-5 flex flex-col gap-5">
         {groups.map((group) => (
           <div key={group.name}>
-            <Label className="text-muted">{group.name}</Label>
-            <ul className="mt-2 flex list-none flex-wrap gap-2">
+            <Label data-rv className="block text-muted">
+              {group.name}
+            </Label>
+            <ul data-chips className="mt-2 flex list-none flex-wrap gap-2">
               {group.items.map((item) => (
                 <li
                   key={item}
-                  className="rounded-full border border-hairline px-3 py-1 font-ui text-[12.5px] leading-[1.5]"
+                  data-chip
+                  className="rounded-full border border-hairline px-3 py-1 font-ui text-[12.5px] leading-[1.5] transition-[border-color,color] duration-200 hover:border-neon hover:text-neon motion-reduce:transition-none"
                 >
                   {item}
                 </li>
