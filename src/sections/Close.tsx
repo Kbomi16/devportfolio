@@ -3,6 +3,7 @@ import Display from '../components/common/Display'
 import Label from '../components/common/Label'
 import Pill from '../components/common/Pill'
 import Hairline from '../components/common/Hairline'
+import Shape, { type ShapeKind, type ShapeTone } from '../components/common/Shape'
 import { CONTACT_LINKS, EMAIL } from '../content/contact'
 import { cn } from '../lib/cn'
 import { ground } from '../lib/ground'
@@ -10,15 +11,63 @@ import { gsap, useGSAP } from '../lib/gsapSetup'
 import { matchMediaPreset } from '../lib/media'
 import { outboundLinkProps } from '../lib/outboundLink'
 import { revealOnce } from '../lib/reveal'
+import { floatShapes, followPointer } from '../lib/shapeMotion'
 import SceneSlot from '../scene/SceneSlot'
 
-/** CH6 — 다시 검정. 컨택트 + 크롭 워드마크(스크럽 패럴랙스) */
+type CloseShapeSpec = {
+  kind: ShapeKind
+  tone: ShapeTone
+  place: string
+  depth: number
+  from: { x: number; y: number; r: number }
+}
+
+/** 히어로에서 흩어진 도형이 마지막에 다시 모인다. max-md:hidden은 모바일에서 뺀다 */
+const CLOSE_SHAPES: CloseShapeSpec[] = [
+  {
+    kind: 'ring',
+    tone: 'neon',
+    place: 'right-[10%] top-[14%] size-[clamp(56px,8vw,120px)] max-md:top-[5%] max-md:right-[8%]',
+    depth: 30,
+    from: { x: 260, y: -220, r: 160 },
+  },
+  {
+    kind: 'star',
+    tone: 'neon',
+    place: 'right-[32%] top-[24%] size-[clamp(36px,4.5vw,68px)] max-md:top-[9%] max-md:right-[42%]',
+    depth: 40,
+    from: { x: -120, y: -260, r: -300 },
+  },
+  {
+    kind: 'blob',
+    tone: 'mid',
+    place: 'right-[3%] top-[34%] size-[clamp(80px,10vw,150px)] max-md:hidden',
+    depth: 16,
+    from: { x: 300, y: 120, r: -80 },
+  },
+  {
+    kind: 'square',
+    tone: 'line',
+    place: 'left-[46%] top-[12%] size-[clamp(48px,5vw,80px)] rotate-12 max-md:hidden',
+    depth: 22,
+    from: { x: -200, y: -200, r: -200 },
+  },
+  {
+    kind: 'cross',
+    tone: 'mid',
+    place: 'right-[22%] top-[44%] size-[clamp(32px,3.5vw,56px)] max-md:top-[12%] max-md:right-[24%]',
+    depth: 26,
+    from: { x: 160, y: 240, r: 180 },
+  },
+]
+
+/** CH6 — 다시 검정. 컨택트 + 다시 모이는 도형 + 크롭 워드마크(스크럽 패럴랙스) */
 export default function Close() {
   const sectionRef = useRef<HTMLElement>(null)
 
   useGSAP(
     () => {
-      const mm = matchMediaPreset(({ motion }) => {
+      const mm = matchMediaPreset(({ motion, finePointer }) => {
         if (!motion) return
         revealOnce(gsap.utils.toArray<HTMLElement>('[data-rv]'))
 
@@ -36,6 +85,25 @@ export default function Close() {
             },
           },
         )
+
+        gsap.from('[data-close-shape]', {
+          x: (_index: number, element: HTMLElement) => Number(element.dataset.fromX),
+          y: (_index: number, element: HTMLElement) => Number(element.dataset.fromY),
+          rotation: (_index: number, element: HTMLElement) => Number(element.dataset.fromR),
+          scale: 0.3,
+          autoAlpha: 0,
+          ease: 'power2.out',
+          stagger: 0.04,
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 85%',
+            end: 'top 15%',
+            scrub: 0.6,
+          },
+        })
+
+        floatShapes(gsap.utils.toArray('[data-shape-float]'))
+        return finePointer ? followPointer(gsap.utils.toArray<HTMLElement>('[data-shape-pointer]')) : undefined
       })
       return () => mm.revert()
     },
@@ -51,7 +119,13 @@ export default function Close() {
       )}
       id="contact"
     >
-      <div>
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        {CLOSE_SHAPES.map((spec) => (
+          <CloseShape key={spec.kind} spec={spec} />
+        ))}
+      </div>
+
+      <div className="relative">
         <Display
           data-rv
           as="h2"
@@ -76,7 +150,7 @@ export default function Close() {
 
       <Hairline
         as="footer"
-        className="mb-[clamp(90px,16vw,240px)] flex justify-between py-4 text-muted"
+        className="relative mb-[clamp(90px,16vw,240px)] flex justify-between py-4 text-muted"
       >
         <Label>© 2026 KIM BOMI</Label>
         <Label>{EMAIL}</Label>
@@ -96,5 +170,23 @@ export default function Close() {
         BOMI.
       </Display>
     </section>
+  )
+}
+
+function CloseShape({ spec }: { spec: CloseShapeSpec }) {
+  return (
+    <div
+      data-close-shape
+      data-from-x={spec.from.x}
+      data-from-y={spec.from.y}
+      data-from-r={spec.from.r}
+      className={cn('absolute', spec.place)}
+    >
+      <div data-shape-pointer data-depth={spec.depth} className="size-full">
+        <div data-shape-float className="size-full">
+          <Shape kind={spec.kind} tone={spec.tone} className="size-full" />
+        </div>
+      </div>
+    </div>
   )
 }
