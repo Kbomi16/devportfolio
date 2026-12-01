@@ -12,9 +12,9 @@ export const MEDIA = {
 export type MediaKey = keyof typeof MEDIA
 export type MediaFlags = Record<MediaKey, boolean>
 
-/** useGSAP 안에서 호출. 반환값을 cleanup에서 revert한다. */
+/** useGSAP 안에서 호출. 반환값을 cleanup에서 revert한다. 나중에 도는 트윈은 context.add로 감싼다 */
 export const matchMediaPreset = (
-  setup: (flags: MediaFlags) => void | (() => void),
+  setup: (flags: MediaFlags, context: gsap.Context) => void | (() => void),
 ): gsap.MatchMedia => {
   const mm = gsap.matchMedia()
   mm.add(MEDIA, (context) => {
@@ -26,7 +26,7 @@ export const matchMediaPreset = (
       mobile: Boolean(conditions.mobile),
       finePointer: Boolean(conditions.finePointer),
       coarsePointer: Boolean(conditions.coarsePointer),
-    })
+    }, context)
   })
   return mm
 }

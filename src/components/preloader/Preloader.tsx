@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import Display from '../common/Display'
 import { GREETINGS } from '../../content/about'
 import { gsap, useGSAP } from '../../lib/gsapSetup'
+import { releaseIntro } from '../../lib/introGate'
 import { prefersReducedMotion } from '../../lib/motion'
 import { preloadAssets } from '../../lib/preload'
 import { lockScroll, unlockScroll } from '../../lib/useLenis'
@@ -29,6 +30,7 @@ export default function Preloader() {
       lockScroll('preloader')
 
       const handleFinish = () => {
+        releaseIntro()
         unlockScroll('preloader')
         setVisible(false)
       }
@@ -36,7 +38,7 @@ export default function Preloader() {
       if (mode === 'reduce') {
         gsap.set('[data-hello]', { autoAlpha: 0 })
         gsap.set('[data-greet]:last-child', { autoAlpha: 1 })
-        gsap.to(root, { autoAlpha: 0, duration: 0.3, delay: 0.1, onComplete: handleFinish })
+        gsap.to(root, { autoAlpha: 0, duration: 0.3, delay: 0.1, onStart: releaseIntro, onComplete: handleFinish })
         return () => unlockScroll('preloader')
       }
 
@@ -70,7 +72,7 @@ export default function Preloader() {
       })
 
       tl.to('[data-preloader-bar]', { autoAlpha: 0, duration: 0.2 }, '+=0.15')
-      exit(tl.to({}, { duration: 0.2 }), 0.8)
+      exit(tl.to({}, { duration: 0.2 }).call(releaseIntro), 0.8)
 
       return () => unlockScroll('preloader')
     },
