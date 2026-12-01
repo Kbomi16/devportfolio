@@ -3,7 +3,6 @@ import { useThree } from '@react-three/fiber'
 import { View } from '@react-three/drei'
 import type { DecorObject, SceneObject } from './types'
 import Stage from './Stage'
-import HeroObjects from './objects/HeroObjects'
 import WorkflowObject from './objects/WorkflowObject'
 import ContactObjects from './objects/ContactObjects'
 import CaseObject from './objects/CaseObject'
@@ -21,11 +20,7 @@ export default function SlotView({ object }: SlotViewProps) {
         {object.kind === 'distort' ? (
           <DistortPlane src={object.src} fit={object.fit} hover={object.hover} onReady={object.onReady} />
         ) : (
-          <Stage
-            fov={object.kind === 'hero' ? 52 : 30}
-            shadow={object.kind !== 'hero'}
-            ring={object.kind === 'hero' ? [0, 2, 14] : [-3, 0, 2]}
-          >
+          <Stage>
             <DecorMesh object={object} />
           </Stage>
         )}
@@ -48,7 +43,6 @@ function InvalidateOnMount() {
 }
 
 function DecorMesh({ object }: { object: DecorObject }) {
-  if (object.kind === 'hero') return <HeroObjects />
   if (object.kind === 'memo') return <WorkflowObject variant="memo" />
   if (object.kind === 'cursor') return <WorkflowObject variant="cursor" />
   if (object.kind === 'contact') return <ContactObjects />

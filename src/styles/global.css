@@ -126,21 +126,6 @@ button {
   outline-offset: 3px;
 }
 
-/* 히어로를 지나며 가운데 글자는 커지며 사라지고, 가장자리 글자는 먼저 꺼진다 */
-[data-hero-chrome] {
-  --hero-fade: 0;
-  --hero-scale: 1;
-}
-
-[data-hero-center] {
-  transform: scale(var(--hero-scale));
-  opacity: calc(1 - var(--hero-fade));
-}
-
-[data-hero-parallax='edge'] {
-  opacity: calc(1 - min(var(--hero-fade) * 1.7, 1));
-}
-
 /* 히어로 글자. --mx/--my는 -1~1. 가까운 글자일수록 마우스 반대로 더 밀린다 */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   [data-hero-parallax] {
