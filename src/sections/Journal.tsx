@@ -10,7 +10,7 @@ import { matchMediaPreset } from '../lib/media'
 import { outboundLinkProps } from '../lib/outboundLink'
 import { revealOnce } from '../lib/reveal'
 
-/** CH5 — 기록. 헤드라인이 줄 단위 clip 마스크로 열리고, 포스트가 한 줄씩 등장한다 (pin 없음). */
+/** CH5 — 기록. 100까지 숫자가 오르고, 헤드라인이 줄 단위 clip 마스크로 열리고, 포스트가 한 줄씩 등장한다 (pin 없음). */
 export default function Journal() {
   const sectionRef = useRef<HTMLElement>(null)
 
@@ -31,6 +31,23 @@ export default function Journal() {
           )
         })
         revealOnce(gsap.utils.toArray<HTMLElement>('[data-head]'))
+
+        const count = sectionRef.current?.querySelector<HTMLElement>('[data-count]')
+        const total = count?.textContent ?? ''
+        if (count) {
+          const state = { value: 0 }
+          count.textContent = '0'
+          gsap.to(state, {
+            value: Number(total),
+            duration: 1.6,
+            ease: 'power3.out',
+            onUpdate: () => {
+              count.textContent = String(Math.round(state.value))
+            },
+            scrollTrigger: { trigger: count, start: 'top 88%', once: true },
+          })
+        }
+
         gsap.from('[data-row]', {
           y: 30,
           autoAlpha: 0,
@@ -39,6 +56,10 @@ export default function Journal() {
           ease: 'power3.out',
           scrollTrigger: { trigger: '[data-rows]', start: 'top 85%', once: true },
         })
+
+        return () => {
+          if (count) count.textContent = total
+        }
       })
       return () => mm.revert()
     },
@@ -61,7 +82,7 @@ export default function Journal() {
             className="mt-4 block text-[clamp(72px,14vw,180px)] leading-[0.82] text-light-ink"
             aria-hidden
           >
-            100+
+            <span data-count>100</span>+
           </Display>
           <h2 className="mt-5 font-kr text-[clamp(26px,3.2vw,48px)] leading-[1.15] font-extrabold tracking-[-0.02em]">
             <span data-head-line className="block">
