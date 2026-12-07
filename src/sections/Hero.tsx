@@ -1,8 +1,9 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import Display from '../components/common/Display'
 import Label from '../components/common/Label'
 import Shape, { type ShapeKind, type ShapeTone } from '../components/common/Shape'
 import { HEADLINE } from '../content/about'
+import { canRender3D } from '../lib/can3D'
 import { cn } from '../lib/cn'
 import { ground } from '../lib/ground'
 import { gsap, SplitText, useGSAP } from '../lib/gsapSetup'
@@ -76,6 +77,8 @@ const HERO_SHAPES: HeroShapeSpec[] = [
 
 /** Hero — 기하 도형이 이름 주변에 떠 있다가 스크롤하면 회전·변형하며 흩어진다 */
 export default function Hero() {
+  const [actorOn] = useState(canRender3D)
+
   const sectionRef = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -94,14 +97,16 @@ export default function Hero() {
           : () => undefined
 
         const playIntro = context.add('heroIntro', () => {
-          gsap.from('[data-shape-body]', {
-            scale: 0,
-            rotation: -120,
-            autoAlpha: 0,
-            duration: 1.1,
-            stagger: 0.07,
-            ease: 'back.out(1.6)',
-          })
+          if (shapes.length > 0) {
+            gsap.from('[data-shape-body]', {
+              scale: 0,
+              rotation: -120,
+              autoAlpha: 0,
+              duration: 1.1,
+              stagger: 0.07,
+              ease: 'back.out(1.6)',
+            })
+          }
           gsap.from(nameSplit.chars, { yPercent: 110, duration: 0.9, stagger: 0.03, ease: 'expo.out', delay: 0.1 })
           gsap.from(copySplit.words, {
             yPercent: 100,
@@ -120,20 +125,20 @@ export default function Hero() {
           y: element.offsetTop + element.offsetHeight / 2 - section.offsetHeight / 2,
         })
 
-        gsap
-          .timeline({
-            defaults: { ease: 'power1.in' },
-            scrollTrigger: {
-              trigger: section,
-              start: 'top top',
-              end: desktop ? HERO_PIN.desktop : HERO_PIN.mobile,
-              pin: true,
-              scrub: 0.6,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
-          })
-          .to(
+        const tl = gsap.timeline({
+          defaults: { ease: 'power1.in' },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: desktop ? HERO_PIN.desktop : HERO_PIN.mobile,
+            pin: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        })
+        if (shapes.length > 0) {
+          tl.to(
             shapes,
             {
               x: (_index: number, element: HTMLElement) => outward(element).x * 1.35,
@@ -146,8 +151,10 @@ export default function Hero() {
             },
             0,
           )
-          .to('[data-hero-center]', { scale: 1.18, autoAlpha: 0, duration: 0.75 }, 0.2)
+        }
+        tl.to('[data-hero-center]', { scale: 1.18, autoAlpha: 0, duration: 0.75 }, 0.2)
           .to('[data-hero-edge]', { autoAlpha: 0, duration: 0.2 }, 0)
+          .to({}, { duration: 1 }, 0)
 
         return () => {
           offIntro()
@@ -169,11 +176,13 @@ export default function Hero() {
         className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_50%,transparent_18%,rgba(0,0,0,0.72)_100%)]"
         aria-hidden
       />
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        {HERO_SHAPES.map((spec) => (
-          <HeroShape key={spec.kind} spec={spec} />
-        ))}
-      </div>
+      {actorOn ? null : (
+        <div className="pointer-events-none absolute inset-0" aria-hidden>
+          {HERO_SHAPES.map((spec) => (
+            <HeroShape key={spec.kind} spec={spec} />
+          ))}
+        </div>
+      )}
 
       <div
         data-hero-center

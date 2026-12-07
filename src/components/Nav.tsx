@@ -1,6 +1,7 @@
 import Label from './common/Label'
 import Pill from './common/Pill'
 import { MAILTO } from '../content/contact'
+import { useActiveSection } from '../lib/activeSection'
 import { cn } from '../lib/cn'
 import { scrollToId, scrollToTop } from '../lib/useLenis'
 
@@ -18,7 +19,11 @@ const handleMarkClick = () => scrollToTop()
 
 const handleLinkClick = (id: string) => scrollToId(id)
 
-function NavLine({ label, id, line }: (typeof LINKS)[number]) {
+type NavLineProps = (typeof LINKS)[number] & {
+  current: boolean
+}
+
+function NavLine({ label, id, line, current }: NavLineProps) {
   const handleClick = () => handleLinkClick(id)
 
   return (
@@ -26,6 +31,7 @@ function NavLine({ label, id, line }: (typeof LINKS)[number]) {
       <button
         type="button"
         aria-label={label}
+        aria-current={current ? 'true' : undefined}
         className="group flex items-center gap-3 py-[5px]"
         onClick={handleClick}
       >
@@ -33,10 +39,15 @@ function NavLine({ label, id, line }: (typeof LINKS)[number]) {
           className={cn(
             'block h-1 bg-current opacity-35 transition-[width,opacity] duration-300 ease-linear motion-reduce:transition-none',
             'group-hover:w-[52px] group-hover:opacity-100 group-focus-visible:w-[52px] group-focus-visible:opacity-100',
-            line,
+            current ? 'w-[52px] opacity-100' : line,
           )}
         />
-        <Label className="translate-x-1 opacity-0 transition-[opacity,translate] duration-300 ease-linear group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none">
+        <Label
+          className={cn(
+            'translate-x-1 opacity-0 transition-[opacity,translate] duration-300 ease-linear group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none',
+            current && 'translate-x-0 opacity-100',
+          )}
+        >
           {label}
         </Label>
       </button>
@@ -46,6 +57,8 @@ function NavLine({ label, id, line }: (typeof LINKS)[number]) {
 
 /** difference 블렌드 고정 내비 — 지면 반전(검↔흰)에 자동 대응 */
 export default function Nav() {
+  const active = useActiveSection()
+
   return (
     <>
       <nav
@@ -70,7 +83,7 @@ export default function Nav() {
       >
         <ul>
           {LINKS.map((link) => (
-            <NavLine key={link.id} {...link} />
+            <NavLine key={link.id} {...link} current={link.id === active} />
           ))}
         </ul>
       </nav>

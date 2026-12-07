@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Nav from '../components/Nav'
+import ScrollProgress from '../components/ScrollProgress'
 import Hero from '../sections/Hero'
 import About from '../sections/About'
 import Gallery from '../sections/Gallery'
@@ -13,11 +14,14 @@ import { ScrollTrigger, useGSAP } from '../lib/gsapSetup'
 import { usePageTransition } from '../lib/pageTransition'
 import { refreshOnImageLoad } from '../lib/refreshOnImageLoad'
 import { scrollToY } from '../lib/useLenis'
+import { useSectionGround } from '../lib/useSectionGround'
+import ActorSlot from '../scene/ActorSlot'
 
 export default function Home() {
   const pageRef = useRef<HTMLElement>(null)
 
   const { go } = usePageTransition()
+  useSectionGround()
 
   // 갤러리 클릭: 복귀용 위치 저장 → 커튼 → 라우팅
   const handleOpenWork = (slug: string) => {
@@ -54,6 +58,8 @@ export default function Home() {
         <Journal />
         <Close />
       </main>
+      <ScrollProgress />
+      <ActorSlot />
     </>
   )
 }

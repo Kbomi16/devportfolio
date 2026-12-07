@@ -1,10 +1,11 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import Display from '../components/common/Display'
 import Label from '../components/common/Label'
 import Pill from '../components/common/Pill'
 import Hairline from '../components/common/Hairline'
 import Shape, { type ShapeKind, type ShapeTone } from '../components/common/Shape'
 import { CONTACT_LINKS, EMAIL } from '../content/contact'
+import { canRender3D } from '../lib/can3D'
 import { cn } from '../lib/cn'
 import { ground } from '../lib/ground'
 import { gsap, useGSAP } from '../lib/gsapSetup'
@@ -63,6 +64,8 @@ const CLOSE_SHAPES: CloseShapeSpec[] = [
 
 /** CH6 — 다시 검정. 컨택트 + 다시 모이는 도형 + 크롭 워드마크(스크럽 패럴랙스) */
 export default function Close() {
+  const [actorOn] = useState(canRender3D)
+
   const sectionRef = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -86,7 +89,10 @@ export default function Close() {
           },
         )
 
-        gsap.from('[data-close-shape]', {
+        const shapes = gsap.utils.toArray<HTMLElement>('[data-close-shape]')
+        if (shapes.length === 0) return
+
+        gsap.from(shapes, {
           x: (_index: number, element: HTMLElement) => Number(element.dataset.fromX),
           y: (_index: number, element: HTMLElement) => Number(element.dataset.fromY),
           rotation: (_index: number, element: HTMLElement) => Number(element.dataset.fromR),
@@ -119,11 +125,13 @@ export default function Close() {
       )}
       id="contact"
     >
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        {CLOSE_SHAPES.map((spec) => (
-          <CloseShape key={spec.kind} spec={spec} />
-        ))}
-      </div>
+      {actorOn ? null : (
+        <div className="pointer-events-none absolute inset-0" aria-hidden>
+          {CLOSE_SHAPES.map((spec) => (
+            <CloseShape key={spec.kind} spec={spec} />
+          ))}
+        </div>
+      )}
 
       <div className="relative">
         <Display

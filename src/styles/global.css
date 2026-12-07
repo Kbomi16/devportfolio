@@ -126,6 +126,54 @@ button {
   outline-offset: 3px;
 }
 
+/* 홈 지면 전환(useSectionGround). 섹션마다 끊기던 지면·글자색을 페이지 전체에서 한 번에 넘긴다.
+   @property 초기값은 var()를 못 써서 다크 지면 토큰 값을 그대로 적는다. reduced-motion이면 속성이 붙지 않는다 */
+@property --live-ground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0a0a0b;
+}
+
+@property --live-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f2f0eb;
+}
+
+@property --live-hairline {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(242, 240, 235, 0.14);
+}
+
+[data-backdrop] {
+  --live-ground: var(--dark-ground);
+  --live-ink: var(--dark-ink);
+  --live-hairline: var(--hairline-on-dark);
+  transition:
+    --live-ground 0.6s ease,
+    --live-ink 0.6s ease,
+    --live-hairline 0.6s ease;
+}
+
+[data-backdrop][data-ground='light'] {
+  --live-ground: var(--light-ground);
+  --live-ink: var(--light-ink);
+  --live-hairline: var(--hairline-on-light);
+}
+
+[data-backdrop] body {
+  background: var(--live-ground);
+}
+
+[data-backdrop] main > section,
+[data-backdrop] main > .pin-spacer > section {
+  --ground: var(--live-ground);
+  --ink: var(--live-ink);
+  --hairline: var(--live-hairline);
+  background-color: transparent;
+}
+
 /* 히어로 글자. --mx/--my는 -1~1. 가까운 글자일수록 마우스 반대로 더 밀린다 */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   [data-hero-parallax] {

@@ -1,7 +1,8 @@
-import { Fragment, useRef } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import Label from '../components/common/Label'
 import Shape, { type ShapeKind, type ShapeTone } from '../components/common/Shape'
 import { ABOUT_PARAGRAPHS, HEADLINE, WORK_STYLE } from '../content/about'
+import { canRender3D } from '../lib/can3D'
 import { cn } from '../lib/cn'
 import { ground } from '../lib/ground'
 import { gsap, SplitText, useGSAP } from '../lib/gsapSetup'
@@ -52,6 +53,8 @@ const ABOUT_SHAPES: AboutShapeSpec[] = [
 
 /** About — 헤드라인을 단어 단위 스크럽으로 읽히게 하고, 이어서 본문과 「이렇게 일해요.」 */
 export default function About() {
+  const [actorOn] = useState(canRender3D)
+
   const sectionRef = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -70,19 +73,21 @@ export default function About() {
             : { trigger: stage, start: 'top 75%', end: 'bottom 55%', scrub: 0.5 },
         })
         tl.fromTo(words, { opacity: 0.14 }, { opacity: 1, duration: 0.3, stagger: 0.08 }, 0)
-        tl.from(
-          shapes,
-          {
-            x: (_index: number, element: HTMLElement) => Number(element.dataset.fromX),
-            y: (_index: number, element: HTMLElement) => Number(element.dataset.fromY),
-            rotation: (_index: number, element: HTMLElement) => Number(element.dataset.fromR),
-            scale: 0.4,
-            autoAlpha: 0,
-            duration: tl.duration(),
-            ease: 'power2.out',
-          },
-          0,
-        )
+        if (shapes.length > 0) {
+          tl.from(
+            shapes,
+            {
+              x: (_index: number, element: HTMLElement) => Number(element.dataset.fromX),
+              y: (_index: number, element: HTMLElement) => Number(element.dataset.fromY),
+              rotation: (_index: number, element: HTMLElement) => Number(element.dataset.fromR),
+              scale: 0.4,
+              autoAlpha: 0,
+              duration: tl.duration(),
+              ease: 'power2.out',
+            },
+            0,
+          )
+        }
         if (desktop) tl.to({}, { duration: 0.3 })
 
         floatShapes(gsap.utils.toArray('[data-shape-float]'))
@@ -126,11 +131,13 @@ export default function About() {
         data-about-stage
         className="relative mx-auto flex w-full max-w-[1200px] flex-col justify-center py-[14vh] md:h-screen md:py-0"
       >
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          {ABOUT_SHAPES.map((spec) => (
-            <AboutShape key={spec.kind} spec={spec} />
-          ))}
-        </div>
+        {actorOn ? null : (
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            {ABOUT_SHAPES.map((spec) => (
+              <AboutShape key={spec.kind} spec={spec} />
+            ))}
+          </div>
+        )}
         <Label className="relative text-muted">About Me</Label>
         <h2
           data-about-headline
