@@ -63,10 +63,7 @@ export const CAREER: CareerItem[] = [
     period: '2026.04 ~ 현재',
     role: '프론트엔드(소개 웹, 공개 블로그, 사용자 콘솔, 관리자 콘솔, SNS 연동). 화면에 필요한 API 일부 수정',
     stack: 'Next.js App Router, TypeScript, TanStack Query, Tailwind',
-    live: [
-      { label: 'alleo.kr', url: 'https://alleo.kr' },
-      { label: 'marketing.alleo.pro', url: 'https://marketing.alleo.pro' },
-    ],
+    live: [{ label: 'alleo.kr', url: 'https://alleo.kr' }],
     problem:
       '분석 리포트가 없는데 추적부터 쓰면 잘못된 판단으로 이어질 수 있었음. 영업은 검색 성과를 데이터 없이 설명해야 했고, SNS 연동은 콜백 주소가 조금만 달라도 중간에 끊겼음',
     choice:
